@@ -6,6 +6,10 @@
 export function getErrorMessage(error: any): string {
   // If it's already a string, return it
   if (typeof error === 'string') {
+    // Check if it's a known generic error message and provide better context
+    if (error === 'Network Error') {
+      return 'Unable to connect to the server. Please check your internet connection and try again.';
+    }
     return error;
   }
 
@@ -45,8 +49,24 @@ export function getErrorMessage(error: any): string {
   if (error?.message) return String(error.message);
   if (error?.error) return String(error.error);
 
+  // Check for common network error patterns
+  if (error?.isAxiosError) {
+    if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') {
+      return 'Unable to connect to the server. Please check your internet connection and try again.';
+    }
+    if (error.code === 'ECONNABORTED') {
+      return 'Request timed out. Please check your internet connection and try again.';
+    }
+    if (error.code === 'ENOTFOUND') {
+      return 'Unable to reach the server. Please try again later.';
+    }
+  }
+
   // If it's an error instance, use its message
   if (error instanceof Error) {
+    if (error.message === 'Network Error') {
+      return 'Unable to connect to the server. Please check your internet connection and try again.';
+    }
     return error.message;
   }
 
@@ -59,6 +79,11 @@ export function getErrorMessage(error: any): string {
         if (key in errorObj && typeof errorObj[key] === 'string') {
           return errorObj[key];
         }
+      }
+
+      // Check for specific error codes that indicate network problems
+      if (errorObj?.code === 'ERR_NETWORK' || errorObj?.message === 'Network Error') {
+        return 'Unable to connect to the server. Please check your internet connection and try again.';
       }
 
       // If we still can't find a string message, return a generic message

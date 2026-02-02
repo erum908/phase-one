@@ -35,13 +35,18 @@ export const authService = {
       const response = await api.post('/auth/register', userData);
       return response.data;
     } catch (error: any) {
-      // Return the response data object or message to preserve error details
-      const errorResponse = error.response?.data;
-      if (errorResponse) {
-        throw errorResponse;
-      } else {
-        throw { message: error.message || 'An error occurred' };
+      // Check if it's a network error
+      if (error.isAxiosError && (error.code === 'ERR_NETWORK' || error.message === 'Network Error')) {
+        throw { message: 'Unable to connect to the server. Please check your internet connection and try again.' };
       }
+
+      // Handle axios error response data
+      if (error?.response?.data) {
+        throw error.response.data;
+      }
+
+      // For other errors, use the original message or a generic one
+      throw { message: error.message || 'An error occurred' };
     }
   },
 
@@ -58,13 +63,18 @@ export const authService = {
 
       return response.data;
     } catch (error: any) {
-      // Return the response data object or message to preserve error details
-      const errorResponse = error.response?.data;
-      if (errorResponse) {
-        throw errorResponse;
-      } else {
-        throw { message: error.message || 'An error occurred' };
+      // Check if it's a network error
+      if (error.isAxiosError && (error.code === 'ERR_NETWORK' || error.message === 'Network Error')) {
+        throw { message: 'Unable to connect to the server. Please check your internet connection and try again.' };
       }
+
+      // Handle axios error response data
+      if (error?.response?.data) {
+        throw error.response.data;
+      }
+
+      // For other errors, use the original message or a generic one
+      throw { message: error.message || 'An error occurred' };
     }
   },
 
@@ -84,13 +94,18 @@ export const authService = {
       const response = await api.get('/auth/me');
       return response.data;
     } catch (error: any) {
-      // Return the response data object or message to preserve error details
-      const errorResponse = error.response?.data;
-      if (errorResponse) {
-        throw errorResponse;
-      } else {
-        throw { message: error.message || 'An error occurred' };
+      // Check if it's a network error
+      if (error.isAxiosError && (error.code === 'ERR_NETWORK' || error.message === 'Network Error')) {
+        throw { message: 'Unable to connect to the server. Please check your internet connection and try again.' };
       }
+
+      // Handle axios error response data
+      if (error?.response?.data) {
+        throw error.response.data;
+      }
+
+      // For other errors, use the original message or a generic one
+      throw { message: error.message || 'An error occurred' };
     }
   },
 
