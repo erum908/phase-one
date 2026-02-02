@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { TaskCreate } from '../../../../../shared/types/Task';
 import { taskService } from '../../services/tasks';
+import { getErrorMessage } from '../../utils/errorHandler';
 
 interface TaskFormProps {
   onTaskCreated: () => void;
@@ -33,8 +34,8 @@ const TaskForm: React.FC<TaskFormProps> = ({ onTaskCreated, onError }) => {
       setFormData({ title: '', description: '' });
       onTaskCreated();
     } catch (error: any) {
-      // Handle different error formats that might come from the API
-      const errorMessage = error.detail || error.message || error.error || JSON.stringify(error) || 'Failed to create task';
+      // Safely extract error message to prevent [object Object] display
+      const errorMessage = getErrorMessage(error) || 'Failed to create task';
       onError(errorMessage);
     } finally {
       setLoading(false);

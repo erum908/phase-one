@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { UserLogin } from '../../../../shared/types/User';
 import { authService } from '../../services/auth';
+import { getErrorMessage } from '../../utils/errorHandler';
 
 interface LoginFormProps {
   onSuccess: () => void;
@@ -33,8 +34,8 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError }) => {
       await authService.login(formData);
       onSuccess();
     } catch (error: any) {
-      // Handle different error formats that might come from the API
-      const errorMessage = error.detail || error.message || error.error || JSON.stringify(error) || 'Login failed';
+      // Safely extract error message to prevent [object Object] display
+      const errorMessage = getErrorMessage(error) || 'Login failed';
       onError(errorMessage);
     } finally {
       setLoading(false);

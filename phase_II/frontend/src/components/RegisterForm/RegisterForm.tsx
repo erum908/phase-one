@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { UserRegistration } from '../../../../shared/types/User';
 import { authService } from '../../services/auth';
+import { getErrorMessage } from '../../utils/errorHandler';
 
 interface RegisterFormProps {
   onSuccess: () => void;
@@ -33,8 +34,8 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSuccess, onError }) => {
       await authService.register(formData);
       onSuccess();
     } catch (error: any) {
-      // Handle different error formats that might come from the API
-      const errorMessage = error.detail || error.message || error.error || JSON.stringify(error) || 'Registration failed';
+      // Safely extract error message to prevent [object Object] display
+      const errorMessage = getErrorMessage(error) || 'Registration failed';
       onError(errorMessage);
     } finally {
       setLoading(false);
