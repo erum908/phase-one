@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { Task, TaskCreate, TaskUpdate } from '../../../../shared/types/Task';
+import { Task, TaskCreate, TaskUpdate } from '../../../shared/types/Task';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
 
