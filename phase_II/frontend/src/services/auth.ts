@@ -35,7 +35,13 @@ export const authService = {
       const response = await api.post('/auth/register', userData);
       return response.data;
     } catch (error: any) {
-      throw error.response?.data || error.message;
+      // Return the response data object or message to preserve error details
+      const errorResponse = error.response?.data;
+      if (errorResponse) {
+        throw errorResponse;
+      } else {
+        throw { message: error.message || 'An error occurred' };
+      }
     }
   },
 
@@ -52,7 +58,13 @@ export const authService = {
 
       return response.data;
     } catch (error: any) {
-      throw error.response?.data || error.message;
+      // Return the response data object or message to preserve error details
+      const errorResponse = error.response?.data;
+      if (errorResponse) {
+        throw errorResponse;
+      } else {
+        throw { message: error.message || 'An error occurred' };
+      }
     }
   },
 
@@ -72,7 +84,13 @@ export const authService = {
       const response = await api.get('/auth/me');
       return response.data;
     } catch (error: any) {
-      throw error.response?.data || error.message;
+      // Return the response data object or message to preserve error details
+      const errorResponse = error.response?.data;
+      if (errorResponse) {
+        throw errorResponse;
+      } else {
+        throw { message: error.message || 'An error occurred' };
+      }
     }
   },
 

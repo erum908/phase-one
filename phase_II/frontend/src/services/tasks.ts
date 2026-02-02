@@ -22,7 +22,13 @@ export const taskService = {
       const response = await api.get('/tasks/');
       return response.data;
     } catch (error: any) {
-      throw error.response?.data || error.message;
+      // Return the response data object or message to preserve error details
+      const errorResponse = error.response?.data;
+      if (errorResponse) {
+        throw errorResponse;
+      } else {
+        throw { message: error.message || 'An error occurred' };
+      }
     }
   },
 
@@ -31,7 +37,13 @@ export const taskService = {
       const response = await api.post('/tasks/', taskData);
       return response.data;
     } catch (error: any) {
-      throw error.response?.data || error.message;
+      // Return the response data object or message to preserve error details
+      const errorResponse = error.response?.data;
+      if (errorResponse) {
+        throw errorResponse;
+      } else {
+        throw { message: error.message || 'An error occurred' };
+      }
     }
   },
 
@@ -40,7 +52,13 @@ export const taskService = {
       const response = await api.get(`/tasks/${id}`);
       return response.data;
     } catch (error: any) {
-      throw error.response?.data || error.message;
+      // Return the response data object or message to preserve error details
+      const errorResponse = error.response?.data;
+      if (errorResponse) {
+        throw errorResponse;
+      } else {
+        throw { message: error.message || 'An error occurred' };
+      }
     }
   },
 
@@ -49,7 +67,13 @@ export const taskService = {
       const response = await api.put(`/tasks/${id}`, taskData);
       return response.data;
     } catch (error: any) {
-      throw error.response?.data || error.message;
+      // Return the response data object or message to preserve error details
+      const errorResponse = error.response?.data;
+      if (errorResponse) {
+        throw errorResponse;
+      } else {
+        throw { message: error.message || 'An error occurred' };
+      }
     }
   },
 
@@ -58,7 +82,13 @@ export const taskService = {
       const response = await api.patch(`/tasks/${id}/toggle`);
       return response.data;
     } catch (error: any) {
-      throw error.response?.data || error.message;
+      // Return the response data object or message to preserve error details
+      const errorResponse = error.response?.data;
+      if (errorResponse) {
+        throw errorResponse;
+      } else {
+        throw { message: error.message || 'An error occurred' };
+      }
     }
   },
 
@@ -67,7 +97,13 @@ export const taskService = {
       const response = await api.delete(`/tasks/${id}`);
       return response.data;
     } catch (error: any) {
-      throw error.response?.data || error.message;
+      // Return the response data object or message to preserve error details
+      const errorResponse = error.response?.data;
+      if (errorResponse) {
+        throw errorResponse;
+      } else {
+        throw { message: error.message || 'An error occurred' };
+      }
     }
   }
 };
