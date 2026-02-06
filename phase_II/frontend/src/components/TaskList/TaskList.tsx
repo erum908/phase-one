@@ -2,8 +2,8 @@
 
 import React, { useEffect, useState } from 'react';
 import TaskItem from '../TaskItem/TaskItem';
-import { Task } from '../../../../../shared/types/Task';
-import { taskService } from '../../services/tasks';
+import { Task } from '@shared/types/Task';
+import * as taskService from '../../services/tasks';
 import { getErrorMessage } from '../../utils/errorHandler';
 
 interface TaskListProps {

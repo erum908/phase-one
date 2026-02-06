@@ -2,17 +2,27 @@ from sqlmodel import Session, select
 from typing import List, Optional
 from ..models.user import User, UserCreate, UserUpdate
 from ..models.task import Task, TaskCreate, TaskUpdate
+import bcrypt
 from passlib.context import CryptContext
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-
-
 def get_password_hash(password: str) -> str:
-    return pwd_context.hash(password)
+    # Encode password to bytes and ensure it's not longer than 72 bytes for bcrypt
+    pwd_bytes = password.encode('utf-8')
+    if len(pwd_bytes) > 72:
+        # Truncate to 72 bytes if too long
+        pwd_bytes = pwd_bytes[:72]
+    salt = bcrypt.gensalt()
+    return bcrypt.hashpw(pwd_bytes, salt).decode('utf-8')
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(plain_password, hashed_password)
+    # Verify the password using bcrypt
+    plain_bytes = plain_password.encode('utf-8')
+    if len(plain_bytes) > 72:
+        # Truncate to 72 bytes if too long
+        plain_bytes = plain_bytes[:72]
+    hashed_bytes = hashed_password.encode('utf-8')
+    return bcrypt.checkpw(plain_bytes, hashed_bytes)
 
 
 def create_user(session: Session, user_create: UserCreate) -> User:
@@ -64,8 +74,8 @@ def delete_user(session: Session, user_id: int) -> bool:
     return True
 
 
-def create_task(session: Session, task_create: TaskCreate) -> Task:
-    db_task = Task.from_orm(task_create)
+def create_task(session: Session, task_create: Task) -> Task:
+    db_task = task_create
     session.add(db_task)
     session.commit()
     session.refresh(db_task)

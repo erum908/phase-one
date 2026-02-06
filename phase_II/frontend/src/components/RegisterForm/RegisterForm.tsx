@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { UserRegistration } from '../../../../shared/types/User';
-import { authService } from '../../services/auth';
+import { UserRegistration } from '@shared/types/User';
+import * as authService from '../../services/auth';
 import { getErrorMessage } from '../../utils/errorHandler';
 
 interface RegisterFormProps {
@@ -31,7 +31,7 @@ const RegisterForm: React.FC<RegisterFormProps> = ({ onSuccess, onError }) => {
     setLoading(true);
 
     try {
-      await authService.register(formData);
+      await authService.register(formData.email, formData.password);
       onSuccess();
     } catch (error: any) {
       // Safely extract error message to prevent [object Object] display

@@ -1,139 +1,165 @@
-import axios from 'axios';
-import { Task, TaskCreate, TaskUpdate } from '../../../shared/types/Task';
+"use client";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
+// Types
+import { Task, TaskCreate, TaskUpdate } from "@shared/types/Task";
 
-const api = axios.create({
-  baseURL: API_BASE_URL,
-});
+// ====================
+// API BASE URL
+// ====================
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
 
-// Request interceptor to add auth token
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('access_token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+console.log("TASK API BASE URL =", API_BASE_URL);
+
+// ====================
+// Token Helpers
+// ====================
+const getAuthToken = (): string | null => {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem("authToken");
+};
+
+// ====================
+// Get All Tasks
+// ====================
+export const getAllTasks = async (): Promise<Task[]> => {
+  const token = getAuthToken();
+  if (!token) {
+    throw new Error("No authentication token found");
   }
-  return config;
-});
 
-export const taskService = {
-  async getAllTasks() {
-    try {
-      const response = await api.get('/tasks/');
-      return response.data;
-    } catch (error: any) {
-      // Check if it's a network error
-      if (error.isAxiosError && (error.code === 'ERR_NETWORK' || error.message === 'Network Error')) {
-        throw { message: 'Unable to connect to the server. Please check your internet connection and try again.' };
-      }
+  const response = await fetch(`${API_BASE_URL}/tasks/`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+    },
+  });
 
-      // Handle axios error response data
-      if (error?.response?.data) {
-        throw error.response.data;
-      }
-
-      // For other errors, use the original message or a generic one
-      throw { message: error.message || 'An error occurred' };
+  if (!response.ok) {
+    const text = await response.text();
+    // Check if it's a network error
+    if (response.status === 0) {
+      throw new Error("Unable to connect to the server. Please check your internet connection and try again.");
     }
-  },
+    throw new Error(text || "Failed to get tasks");
+  }
 
-  async createTask(taskData: TaskCreate) {
-    try {
-      const response = await api.post('/tasks/', taskData);
-      return response.data;
-    } catch (error: any) {
-      // Check if it's a network error
-      if (error.isAxiosError && (error.code === 'ERR_NETWORK' || error.message === 'Network Error')) {
-        throw { message: 'Unable to connect to the server. Please check your internet connection and try again.' };
-      }
+  return response.json();
+};
 
-      // Handle axios error response data
-      if (error?.response?.data) {
-        throw error.response.data;
-      }
+// ====================
+// Create Task
+// ====================
+export const createTask = async (taskData: TaskCreate): Promise<Task> => {
+  const token = getAuthToken();
+  if (!token) {
+    throw new Error("No authentication token found");
+  }
 
-      // For other errors, use the original message or a generic one
-      throw { message: error.message || 'An error occurred' };
+  const response = await fetch(`${API_BASE_URL}/tasks/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+    },
+    body: JSON.stringify(taskData),
+  });
+
+  if (!response.ok) {
+    // Check if it's a network error
+    if (response.status === 0) {
+      throw new Error("Unable to connect to the server. Please check your internet connection and try again.");
     }
-  },
+    const text = await response.text();
+    throw new Error(text || "Failed to create task");
+  }
 
-  async getTaskById(id: number) {
-    try {
-      const response = await api.get(`/tasks/${id}`);
-      return response.data;
-    } catch (error: any) {
-      // Check if it's a network error
-      if (error.isAxiosError && (error.code === 'ERR_NETWORK' || error.message === 'Network Error')) {
-        throw { message: 'Unable to connect to the server. Please check your internet connection and try again.' };
-      }
+  return response.json();
+};
 
-      // Handle axios error response data
-      if (error?.response?.data) {
-        throw error.response.data;
-      }
+// ====================
+// Update Task
+// ====================
+export const updateTask = async (id: number, taskData: TaskUpdate): Promise<Task> => {
+  const token = getAuthToken();
+  if (!token) {
+    throw new Error("No authentication token found");
+  }
 
-      // For other errors, use the original message or a generic one
-      throw { message: error.message || 'An error occurred' };
+  const response = await fetch(`${API_BASE_URL}/tasks/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+    },
+    body: JSON.stringify(taskData),
+  });
+
+  if (!response.ok) {
+    // Check if it's a network error
+    if (response.status === 0) {
+      throw new Error("Unable to connect to the server. Please check your internet connection and try again.");
     }
-  },
+    const text = await response.text();
+    throw new Error(text || "Failed to update task");
+  }
 
-  async updateTask(id: number, taskData: TaskUpdate) {
-    try {
-      const response = await api.put(`/tasks/${id}`, taskData);
-      return response.data;
-    } catch (error: any) {
-      // Check if it's a network error
-      if (error.isAxiosError && (error.code === 'ERR_NETWORK' || error.message === 'Network Error')) {
-        throw { message: 'Unable to connect to the server. Please check your internet connection and try again.' };
-      }
+  return response.json();
+};
 
-      // Handle axios error response data
-      if (error?.response?.data) {
-        throw error.response.data;
-      }
+// ====================
+// Toggle Task Completion
+// ====================
+export const toggleTaskCompletion = async (id: number): Promise<Task> => {
+  const token = getAuthToken();
+  if (!token) {
+    throw new Error("No authentication token found");
+  }
 
-      // For other errors, use the original message or a generic one
-      throw { message: error.message || 'An error occurred' };
+  const response = await fetch(`${API_BASE_URL}/tasks/${id}/toggle`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    // Check if it's a network error
+    if (response.status === 0) {
+      throw new Error("Unable to connect to the server. Please check your internet connection and try again.");
     }
-  },
+    const text = await response.text();
+    throw new Error(text || "Failed to toggle task completion");
+  }
 
-  async toggleTaskCompletion(id: number) {
-    try {
-      const response = await api.patch(`/tasks/${id}/toggle`);
-      return response.data;
-    } catch (error: any) {
-      // Check if it's a network error
-      if (error.isAxiosError && (error.code === 'ERR_NETWORK' || error.message === 'Network Error')) {
-        throw { message: 'Unable to connect to the server. Please check your internet connection and try again.' };
-      }
+  return response.json();
+};
 
-      // Handle axios error response data
-      if (error?.response?.data) {
-        throw error.response.data;
-      }
+// ====================
+// Delete Task
+// ====================
+export const deleteTask = async (id: number): Promise<void> => {
+  const token = getAuthToken();
+  if (!token) {
+    throw new Error("No authentication token found");
+  }
 
-      // For other errors, use the original message or a generic one
-      throw { message: error.message || 'An error occurred' };
+  const response = await fetch(`${API_BASE_URL}/tasks/${id}`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    // Check if it's a network error
+    if (response.status === 0) {
+      throw new Error("Unable to connect to the server. Please check your internet connection and try again.");
     }
-  },
-
-  async deleteTask(id: number) {
-    try {
-      const response = await api.delete(`/tasks/${id}`);
-      return response.data;
-    } catch (error: any) {
-      // Check if it's a network error
-      if (error.isAxiosError && (error.code === 'ERR_NETWORK' || error.message === 'Network Error')) {
-        throw { message: 'Unable to connect to the server. Please check your internet connection and try again.' };
-      }
-
-      // Handle axios error response data
-      if (error?.response?.data) {
-        throw error.response.data;
-      }
-
-      // For other errors, use the original message or a generic one
-      throw { message: error.message || 'An error occurred' };
-    }
+    const text = await response.text();
+    throw new Error(text || "Failed to delete task");
   }
 };

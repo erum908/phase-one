@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { TaskCreate } from '../../../../../shared/types/Task';
-import { taskService } from '../../services/tasks';
+import { TaskCreate } from '@shared/types/Task';
+import * as taskService from '../../services/tasks';
 import { getErrorMessage } from '../../utils/errorHandler';
 
 interface TaskFormProps {

@@ -1,8 +1,8 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
-import { authService } from '../services/auth';
-import { User } from '../../../shared/types/User';
+import * as authService from '../services/auth';
+import { User } from '@shared/types/User';
 
 interface AuthContextType {
   user: User | null;
@@ -32,7 +32,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           setUser(currentUser);
         } catch (error) {
           // If token is invalid, clear it
-          localStorage.removeItem('access_token');
+          localStorage.removeItem('authToken');
         }
       }
       setLoading(false);
@@ -42,7 +42,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   }, []);
 
   const login = async (email: string, password: string) => {
-    await authService.login({ email, password });
+    await authService.login(email, password);
     const currentUser = await authService.getCurrentUser();
     setUser(currentUser);
   };
@@ -53,7 +53,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   };
 
   const register = async (email: string, password: string) => {
-    await authService.register({ email, password });
+    await authService.register(email, password);
     // Log in the user after registration
     await login(email, password);
   };

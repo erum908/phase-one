@@ -1,26 +1,39 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+# Routers import
 from .api import auth_router, task_router
 
-app = FastAPI(title="Todo Web Application Backend API")
+# Create FastAPI app
+app = FastAPI(title="Authentication & User Isolation API")
 
-# Add CORS middleware for frontend integration
+# -----------------------
+# CORS Middleware
+# -----------------------
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # In production, replace with specific frontend URL
+    allow_origins=["*"],  # Development ke liye *, production mein frontend URL use karein
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Include API routers
+# -----------------------
+# Include Routers
+# -----------------------
 app.include_router(auth_router)
 app.include_router(task_router)
 
+# -----------------------
+# Root Endpoint
+# -----------------------
 @app.get("/")
 def root():
-    return {"message": "Todo Web Application Backend API is running successfully"}
+    return {"message": "Authentication & User Isolation API is running successfully"}
 
+# -----------------------
+# Health Check
+# -----------------------
 @app.get("/health")
 def health_check():
     return {"status": "healthy", "message": "API is operational"}

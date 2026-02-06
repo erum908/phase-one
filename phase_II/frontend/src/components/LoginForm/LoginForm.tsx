@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { UserLogin } from '../../../../shared/types/User';
-import { authService } from '../../services/auth';
+import { UserLogin } from '@shared/types/User';
+import * as authService from '../../services/auth';
 import { getErrorMessage } from '../../utils/errorHandler';
 
 interface LoginFormProps {
@@ -31,7 +31,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onError }) => {
     setLoading(true);
 
     try {
-      await authService.login(formData);
+      await authService.login(formData.email, formData.password);
       onSuccess();
     } catch (error: any) {
       // Safely extract error message to prevent [object Object] display

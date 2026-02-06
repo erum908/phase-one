@@ -1,119 +1,135 @@
-import axios from 'axios';
-import { UserLogin, UserRegistration } from '../../../shared/types/User';
+"use client";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8000';
+// Types
+import { User } from "@shared/types/User";
 
-const api = axios.create({
-  baseURL: API_BASE_URL,
-});
+// ====================
+// API BASE URL
+// ====================
+const API_BASE_URL =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:8000";
 
-// Request interceptor to add auth token
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('access_token');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+console.log("API BASE URL =", API_BASE_URL);
+
+// ====================
+// Token Helpers
+// ====================
+const getAuthToken = (): string | null => {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem("authToken");
+};
+
+const setAuthToken = (token: string): void => {
+  if (typeof window === "undefined") return;
+  localStorage.setItem("authToken", token);
+};
+
+const removeAuthToken = (): void => {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem("authToken");
+};
+
+// ====================
+// Register
+// ====================
+export const register = async (
+  email: string,
+  password: string
+): Promise<User> => {
+  const response = await fetch(`${API_BASE_URL}/auth/register`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ email, password }),
+  });
+
+  if (!response.ok) {
+    // Check if it's a network error
+    if (response.status === 0) {
+      throw new Error("Unable to connect to the server. Please check your internet connection and try again.");
+    }
+    const text = await response.text();
+    throw new Error(text || "Registration failed");
   }
-  return config;
-});
 
-// Response interceptor to handle token expiration
-api.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    if (error.response?.status === 401) {
-      // Clear token and redirect to login
-      localStorage.removeItem('access_token');
-      window.location.href = '/login';
+  return response.json();
+};
+
+// ====================
+// Login
+// ====================
+export const login = async (
+  email: string,
+  password: string
+): Promise<{ access_token: string; token_type: string }> => {
+  // Backend expects form data, not JSON
+  const formData = new FormData();
+  formData.append('username', email);
+  formData.append('password', password);
+
+  const response = await fetch(`${API_BASE_URL}/auth/token`, {
+    method: "POST",
+    body: formData,
+  });
+
+  if (!response.ok) {
+    // Check if it's a network error
+    if (response.status === 0) {
+      throw new Error("Unable to connect to the server. Please check your internet connection and try again.");
     }
-    return Promise.reject(error);
+    const text = await response.text();
+    throw new Error(text || "Login failed");
   }
-);
 
-export const authService = {
-  async register(userData: UserRegistration) {
-    try {
-      const response = await api.post('/auth/register', userData);
-      return response.data;
-    } catch (error: any) {
-      // Check if it's a network error
-      if (error.isAxiosError && (error.code === 'ERR_NETWORK' || error.message === 'Network Error')) {
-        throw { message: 'Unable to connect to the server. Please check your internet connection and try again.' };
-      }
+  const data = await response.json();
 
-      // Handle axios error response data
-      if (error?.response?.data) {
-        throw error.response.data;
-      }
-
-      // For other errors, use the original message or a generic one
-      throw { message: error.message || 'An error occurred' };
-    }
-  },
-
-  async login(credentials: UserLogin) {
-    try {
-      const response = await api.post('/auth/token', {
-        username: credentials.email,
-        password: credentials.password,
-      });
-
-      if (response.data.access_token) {
-        localStorage.setItem('access_token', response.data.access_token);
-      }
-
-      return response.data;
-    } catch (error: any) {
-      // Check if it's a network error
-      if (error.isAxiosError && (error.code === 'ERR_NETWORK' || error.message === 'Network Error')) {
-        throw { message: 'Unable to connect to the server. Please check your internet connection and try again.' };
-      }
-
-      // Handle axios error response data
-      if (error?.response?.data) {
-        throw error.response.data;
-      }
-
-      // For other errors, use the original message or a generic one
-      throw { message: error.message || 'An error occurred' };
-    }
-  },
-
-  async logout() {
-    try {
-      await api.post('/auth/logout');
-    } catch (error) {
-      console.error('Logout error:', error);
-    } finally {
-      localStorage.removeItem('access_token');
-      window.location.href = '/login';
-    }
-  },
-
-  async getCurrentUser() {
-    try {
-      const response = await api.get('/auth/me');
-      return response.data;
-    } catch (error: any) {
-      // Check if it's a network error
-      if (error.isAxiosError && (error.code === 'ERR_NETWORK' || error.message === 'Network Error')) {
-        throw { message: 'Unable to connect to the server. Please check your internet connection and try again.' };
-      }
-
-      // Handle axios error response data
-      if (error?.response?.data) {
-        throw error.response.data;
-      }
-
-      // For other errors, use the original message or a generic one
-      throw { message: error.message || 'An error occurred' };
-    }
-  },
-
-  isAuthenticated() {
-    return !!localStorage.getItem('access_token');
-  },
-
-  getToken() {
-    return localStorage.getItem('access_token');
+  if (data?.access_token) {
+    setAuthToken(data.access_token);
   }
+
+  return data;
+};
+
+// ====================
+// Logout
+// ====================
+export const logout = (): void => {
+  removeAuthToken();
+};
+
+// ====================
+// Current User
+// ====================
+export const getCurrentUser = async (): Promise<User> => {
+  const token = getAuthToken();
+  if (!token) {
+    throw new Error("No authentication token found");
+  }
+
+  const response = await fetch(`${API_BASE_URL}/auth/me`, {
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    // Check if it's a network error
+    if (response.status === 0) {
+      throw new Error("Unable to connect to the server. Please check your internet connection and try again.");
+    }
+    const text = await response.text();
+    throw new Error(text || "Failed to get current user");
+  }
+
+  return response.json();
+};
+
+// ====================
+// Auth State Check
+// ====================
+export const isAuthenticated = (): boolean => {
+  return !!getAuthToken();
 };

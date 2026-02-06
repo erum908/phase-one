@@ -36,9 +36,17 @@ def create_new_task(
     """
     Create a new task for the current user.
     """
-    # Ensure the task is associated with the current user
-    task_with_user = TaskCreate(**task.dict(), user_id=current_user.id)
-    db_task = create_task(session, task_with_user)
+    # Create task with the authenticated user's ID
+    from ..models.task import Task
+    task_obj = Task(
+        title=task.title,
+        description=task.description,
+        is_completed=task.is_completed,
+        user_id=current_user.id,
+        created_at=None,  # Will be set by the default factory
+        updated_at=None   # Will be set by the default factory
+    )
+    db_task = create_task(session, task_obj)
     return db_task
 
 
